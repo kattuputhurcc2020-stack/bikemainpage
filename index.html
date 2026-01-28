@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kongunadu Bike Rental Services</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+
+<style>
+body{
+    margin:0;
+    font-family:Poppins,sans-serif;
+    background: url('https://t3.ftcdn.net/jpg/10/83/28/32/360_F_1083283268_FVnPoCZeAcT841ik7rhgwYqe5ZrMQc3h.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Global glass effect container */
+.container, .form-box, .admin-page, .card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    border-radius: 12px;
+}
+
+/* Header glass */
+header{
+    background: rgba(15,23,42,0.85);
+    backdrop-filter: blur(8px);
+    color:white;
+    padding:12px 15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position: sticky;
+    top:0;
+    z-index:10;
+}
+
+header h2{margin:0;font-size:18px;}
+
+/* Buttons */
+header button, .btn{
+    background: rgba(124,58,237,0.9);
+    border:none;
+    color:white;
+    padding:7px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:500;
+}
+.btn:hover, header button:hover{
+    background: rgba(99,102,241,1);
+}
+
+/* Layout */
+.container{max-width:1100px;margin:auto;padding:15px;}
+.main-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;}
+@media(max-width:800px){.main-layout{grid-template-columns:1fr;}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;}
+
+/* Cards */
+.card{
+    overflow:hidden;
+    text-align:center;
+    color:#fff;
+}
+.card img{width:100%;height:120px;object-fit:cover;}
+.card-body{padding:10px;}
+.price{color:#facc15;font-weight:600;font-size:14px;}
+
+/* Forms */
+input,select{
+    width:100%;
+    padding:8px;
+    margin:6px 0;
+    border-radius:6px;
+    border:1px solid rgba(255,255,255,0.35);
+    background: rgba(0,0,0,0.35);
+    color:#ffffff;
+    font-weight:500;
+    box-sizing: border-box;
+}
+
+input::placeholder{
+    color:rgba(255,255,255,0.7);
+}
+
+select option{
+    color:#000;
+}
+
+label, h3, h4, p, strong{
+    color:#ffffff;
+}
+
+/* Total highlight */
+.total{font-weight:600;color:#22c55e;}
+
+/* Order list cards */
+#orderList div{
+    background: rgba(255,255,255,0.18) !important;
+    color:#fff;
+}
+
+/* Footer */
+footer{
+    text-align:center;
+    padding:10px;
+    font-size:13px;
+    color:#ffffff;
+    background: rgba(0,0,0,0.5);
+    margin-top:20px;
+}
+
+/* Hide helper */
+.hidden{display:none;}
+
+/* Improve card contrast and button visibility */
+.card{
+    background: rgba(0,0,0,0.45);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+.card-body strong{
+    color:#ffffff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.price{
+    color:#22c55e;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+/* Book Now button stronger contrast */
+.card .btn{
+    background: #7c3aed;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+}
+
+.card .btn:hover{
+    background:#5b21b6;
+}
+
+/* Make general text more visible */
+h3,h4,label,p{
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+
+.form-box h3,
+.form-box h4,
+.form-box label,
+.form-box p {
+    margin-left: 4px;
+    margin-right: 4px;
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+<h2><i class="fa-solid fa-motorcycle"></i> Kongunadu Bike Rental Services</h2>
+<div>
+ <button onclick="openOrdersView()">View Orders</button>
+ <button onclick="openAdmin()">Admin</button>
+</div>
+</header>
+
+<!-- CUSTOMER PAGE -->
+<div class="container" id="customerPage">
+<div class="main-layout">
+
+<div>
+<h3>Select Your Ride</h3>
+<div class="grid" id="bikeGrid"></div>
+</div>
+
+<div class="form-box">
+<h3>Booking Form</h3>
+
+<input id="selectedBike" placeholder="Selected Bike" readonly>
+<input id="rentPerDay" placeholder="Rent / Day" readonly>
+
+<label>Pickup Date</label>
+<input type="date" id="pickupDate" onchange="calculateTotal()">
+
+<label>Number of Days</label>
+<input type="number" id="days" value="1" min="1" oninput="calculateTotal()">
+
+<p>Total Amount : Rs. <span class="total" id="totalAmount">0</span></p>
+
+<h4>Customer Details</h4>
+<input placeholder="Full Name">
+<input placeholder="Mobile Number">
+
+<select id="idProofType">
+ <option value="">Select ID Proof</option>
+ <option>Aadhar Card</option>
+ <option>Driving License</option>
+ <option>Passport</option>
+ <option>Voter ID</option>
+</select>
+
+<button class="btn" onclick="submitBooking()">Submit Booking</button>
+</div>
+
+</div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div class="container hidden" id="adminPage">
+<div class="admin-page">
+<h3>Admin – Manage Bikes</h3>
+
+<select id="bikeSelect" onchange="loadEdit()"></select>
+<input id="editTitle" placeholder="Bike Title">
+<input id="editPrice" placeholder="Rent per Day">
+<input id="editImg" placeholder="Bike Image URL">
+
+<button class="btn" onclick="saveBike()">Save / Update</button>
+<button class="btn" style="background:#dc2626" onclick="deleteBike()">Remove Bike</button>
+<button class="btn" style="background:#059669" onclick="addBike()">Add New Bike</button>
+
+<hr>
+<h3>Backup / Restore</h3>
+<button class="btn" style="background:#2563eb" onclick="backupData()">Backup JSON</button>
+<input type="file" id="restoreFile" accept=".json" onchange="restoreData()">
+
+<br><br>
+<button class="btn" style="background:#111827" onclick="closeAdmin()">Back to Home</button>
+</div>
+</div>
+
+<!-- ORDER PAGE -->
+<div class="container hidden" id="orderPage">
+<div class="admin-page">
+<h3>Order Management</h3>
+
+<select id="orderFilter" onchange="loadOrders()">
+ <option value="ALL">All Orders</option>
+ <option value="ACTIVE">Active Orders</option>
+ <option value="DUE">Due Soon</option>
+ <option value="OVERDUE">Overdue</option>
+ <option value="CLOSED">Closed</option>
+</select>
+
+<div id="orderList" style="margin-top:10px;font-size:13px;"></div>
+
+<br>
+<button class="btn" style="background:#111827" onclick="closeOrdersView()">Back</button>
+</div>
+</div>
+
+<footer>© 2026 Kongunadu Bike Rental Services</footer>
+
+<script>
+// ---------- BIKE DATA ----------
+let bikes = JSON.parse(localStorage.getItem("kbr_data")) || [
+ {title:"Ather 450X (EV)",price:399,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8saIPs7RM3fNbxPnhU54ysJGrvp-hQ2R-zg&s"},
+ {title:"Ola S1 Pro (EV)",price:399,img:"https://www.carandbike.com/_next/image?url=https%3A%2F%2Fimages.carandbike.com%2Fcms%2Farticles%2F2023%2F8%2F3208682%2Fola_s1_pro_gen_2_launched_first_look_more_power_higher_range_carandbike_1_151f269e0c.jpg&w=1920&q=90"},
+  {title:"Honda Activa 6G ",price:499,img:"https://auto.hindustantimes.com/cms-images/honda_activa6g/images/exterior_honda-activa-6g_left-view_600x400.jpg"},
+ {title:"TVS Jupiter ",price:499,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjsHvPyxuCb2kkLbde3O7e9l30Yl_zdyq_3A&s"},
+ {title:"Hero Splendor 110cc",price:899,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR14zmKCSFKiqWXc6VssvhH8iYQMuHY4gfTEQ&s"},
+ {title:"Honda Shine 125cc",price:999,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNEb5PXz1xnRmzAlu4EOp1AX-8sG9qFj8TwA&s"},
+ {title:"Bajaj Pulsar 150",price:1099,img:"https://static-cdn.cars24.com/prod/new-bike-cms/Bajaj/Pulsar-150/2025/01/01/ef25900e-cadb-4055-8e93-5f24e154524b-Bajaj_Pulsar-150_Feature-Image.png"},
+ {title:"TVS Apache RTR 160",price:1199,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaSZL8uJ8g2FricFTm-vmn-AwWJ2LHw0XU5w&s"},
+ {title:"Yamaha MT-15",price:1299,img:"https://images.timesdrive.in/photo/msid-151062555,thumbsize-424620/151062555.jpg"},
+ {title:"Royal Enfield",price:1499,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpRHSGC6xwVuQbyhLczvGmUiJqtwAS3hakcw&s"}
+];
+
+function saveData(){localStorage.setItem("kbr_data",JSON.stringify(bikes));}
+
+
+// ---------- ORDER STORAGE ----------
+let orders = JSON.parse(localStorage.getItem("kbr_orders")) || [];
+function saveOrders(){localStorage.setItem("kbr_orders",JSON.stringify(orders));}
+
+// ---------- LOAD GRID ----------
+function loadGrid(){
+ let grid=bikeGrid; grid.innerHTML="";
+ bikes.forEach((b,i)=>{
+  grid.innerHTML+=`
+   <div class="card">
+    <img src="${b.img}">
+    <div class="card-body">
+     <strong>${b.title}</strong>
+     <p class="price">Rs.${b.price}/Day</p>
+     <button class="btn" onclick="selectBike(${i})">Book Now</button>
+    </div>
+   </div>`;
+ });
+}
+loadGrid();
+
+// ---------- BOOKING ----------
+function selectBike(i){
+ selectedBike.value=bikes[i].title;
+ rentPerDay.value=bikes[i].price;
+ calculateTotal();
+}
+
+function calculateTotal(){
+ totalAmount.innerText=(rentPerDay.value||0)*(days.value||1);
+}
+
+function submitBooking(){
+ let bike=selectedBike.value;
+ let rent=Number(rentPerDay.value);
+ let d=Number(days.value);
+ let pickDate=pickupDate.value;
+ let name=document.querySelector('input[placeholder="Full Name"]').value;
+ let mobile=document.querySelector('input[placeholder="Mobile Number"]').value;
+ let idProof=idProofType.value;
+
+ if(!bike||!name||!mobile||!pickDate||!idProof){
+  alert("Please fill all booking details");
+  return;
+ }
+
+ let startDate=new Date(pickDate);
+ let endDate=new Date(startDate);
+ endDate.setDate(startDate.getDate()+d);
+
+ let order={
+  id:"ORD"+Date.now(),
+  bike,name,mobile,idProof,
+  startDate:startDate.toISOString().split('T')[0],
+  endDate:endDate.toISOString().split('T')[0],
+  total:rent*d,
+  status:"ACTIVE"
+ };
+
+ orders.push(order);
+ saveOrders();
+ alert("Booking Successful. Order ID: "+order.id);
+}
+
+// ---------- ADMIN ----------
+function openAdmin(){
+ customerPage.classList.add("hidden");
+ adminPage.classList.remove("hidden");
+ fillAdminList();
+}
+function closeAdmin(){
+ adminPage.classList.add("hidden");
+ customerPage.classList.remove("hidden");
+ loadGrid();
+}
+function fillAdminList(){
+ bikeSelect.innerHTML="";
+ bikes.forEach((b,i)=>bikeSelect.innerHTML+=`<option value="${i}">${b.title}</option>`);
+ loadEdit();
+}
+function loadEdit(){
+ let i=bikeSelect.value;
+ editTitle.value=bikes[i].title;
+ editPrice.value=bikes[i].price;
+ editImg.value=bikes[i].img;
+}
+function saveBike(){
+ bikes[bikeSelect.value]={title:editTitle.value,price:Number(editPrice.value),img:editImg.value};
+ saveData(); alert("Updated");
+}
+function deleteBike(){
+ bikes.splice(bikeSelect.value,1);
+ saveData(); fillAdminList();
+}
+function addBike(){
+ bikes.push({title:editTitle.value,price:Number(editPrice.value),img:editImg.value});
+ saveData(); fillAdminList();
+}
+
+// ---------- ORDER VIEW ----------
+function openOrdersView(){
+ customerPage.classList.add("hidden");
+ adminPage.classList.add("hidden");
+ orderPage.classList.remove("hidden");
+ orderFilter.value="ALL";   // FIX: Always show ALL
+ loadOrders();
+}
+function closeOrdersView(){
+ orderPage.classList.add("hidden");
+ customerPage.classList.remove("hidden");
+}
+
+function loadOrders(){
+ let box=orderList; box.innerHTML="";
+ let filter=orderFilter.value;
+ let today=new Date().toISOString().split('T')[0];
+
+ orders.forEach((o,i)=>{
+  let remaining=Math.ceil((new Date(o.endDate)-new Date(today))/(1000*60*60*24));
+  let show=false;
+
+  if(filter=="ALL") show=true;
+  if(filter=="ACTIVE" && o.status=="ACTIVE" && remaining>=0) show=true; // FIXED
+  if(filter=="DUE" && o.status=="ACTIVE" && remaining==1) show=true;
+  if(filter=="OVERDUE" && o.status=="ACTIVE" && remaining<0) show=true;
+  if(filter=="CLOSED" && o.status=="CLOSED") show=true;
+
+  if(show){
+   box.innerHTML+=`
+    <div style="background:#f8fafc;padding:8px;margin:5px;border-radius:6px">
+     <b>${o.id}</b> - ${o.bike}<br>
+     ${o.name} (${o.mobile})<br>
+     ID Proof: ${o.idProof}<br>
+     Start:${o.startDate} | End:${o.endDate}<br>
+     Excess Days: <b>${remaining}</b><br>
+     Amount: Rs.${o.total}<br>
+     Status:${o.status}
+     ${o.status=="ACTIVE"?`<br><button onclick="closeOrder(${i})">Close Order</button>`:""}
+    </div>`;
+  }
+ });
+}
+
+function closeOrder(i){
+ orders[i].status="CLOSED";
+ saveOrders();
+ loadOrders();
+}
+
+// ---------- BACKUP ----------
+function backupData(){
+ let data={bikes,orders};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let link=document.createElement("a");
+ link.href=URL.createObjectURL(blob);
+ link.download="KBR_Backup.json";
+ link.click();
+}
+
+// ---------- RESTORE ----------
+function restoreData(){
+ let file=restoreFile.files[0];
+ if(!file)return;
+ let reader=new FileReader();
+ reader.onload=function(e){
+  let data=JSON.parse(e.target.result);
+  if(data.bikes){bikes=data.bikes;saveData();}
+  if(data.orders){orders=data.orders;saveOrders();}
+  alert("Restore Completed");
+  fillAdminList();
+ };
+ reader.readAsText(file);
+}
+</script>
+</body>
+</html>
